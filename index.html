@@ -259,11 +259,9 @@ const STAFF = {
 
   cacos: { name:'Carlos Acosta',      role:'Dispatcher',   schedule:'07:30 - 16:30' },
   rcast: { name:'Rene Castro',        role:'Dispatcher',   schedule:'09:30 - 19:30' },
-  will:  { name:'William Veliz',      role:'Support Team',
-           schedule:{ default:'07:30 - 16:30', sat:null, sun:'05:45 - 14:00' }, endDate:'2026-10-18' },
-  andy:  { name:'Andy Marroquin',     role:'Support Team', replaces:'will', note:'Replaces William Veliz', startDate:'2026-10-19', training:true,
+  andy:  { name:'Andy Marroquin',     role:'Support Team',
            schedule:{ default:'07:30 - 16:30', sat:null, sun:'05:45 - 14:00' } },
-  ptSup: { open:true, name:'Open position', role:'Support Team', title:'Part-time support', reason:'Kevin Gonzalez pending',
+  ptSup: { open:true, name:'Open position', role:'Support Team', title:'Part-time support',
            schedule:'06:00 - 12:00' },
 
   anth:  { name:'Anthony Gomez',      role:'Dispatcher',   schedule:'06:00 - 14:30' },
@@ -278,7 +276,7 @@ const STAFF = {
   clau:  { name:'Claudia De La Cruz', role:'Dispatcher',   schedule:'06:00 - 14:00' },
   jacq:  { name:'Jacquie Marroquin',  role:'Dispatcher',   schedule:{ default:'09:00 - 18:00', sat:'14:45 - 22:00' } },
   susa:  { name:'Susan Marroquin',    role:'Dispatcher',   schedule:'07:00 - 17:00' },
-  sofi:  { name:'Sofi Aceituno',      role:'Dispatcher',   note:'Part-time', startDate:'2026-10-19', training:true, schedule:'06:00 - 12:00' },
+  sofi:  { name:'Sofi Aceituno',      role:'Dispatcher',   note:'Part-time', startDate:'2026-10-19', training:true, schedule:'06:45 - 12:45' },
   alej:  { name:'Alejandro Jerez',    role:'Support Team', schedule:'12:00 - 20:00' },
 
   luca:  { name:'Luca Fajardo',       role:'Closing Dispatch',   schedule:'16:30 - 22:00' },
@@ -288,8 +286,8 @@ const STAFF = {
 const ORG = {
   leads:{ ldr1:['sdva','nctd'], ldr2:['lbva'], ldr3:['stpa','fhc'] },
   programs:{
-    sdva:{ lead:'ldr1', dispatchers:['cacos'],        support:['will','andy','ptSup'] },
-    nctd:{ lead:'ldr1', dispatchers:['rcast'],        support:['will','andy','ptSup'] },
+    sdva:{ lead:'ldr1', dispatchers:['cacos'],        support:['andy','ptSup'] },
+    nctd:{ lead:'ldr1', dispatchers:['rcast'],        support:['andy','ptSup'] },
     lbva:{ lead:'ldr2', dispatchers:['anth','ryan','adiaz'],         support:['andr','mari','jpar'] },
     stpa:{ lead:'ldr3', dispatchers:['clau','jacq'],  support:['alej'] },
     fhc: { lead:'ldr3', dispatchers:['susa','sofi'], support:['alej'] },
@@ -569,7 +567,7 @@ function renderRoster(now){
 function renderOrg(now){
   const li=(id,extra='')=>{ const p=STAFF[id]; if(!active(p,now)) return '';
     const hrs = typeof p.schedule==='string' ? p.schedule : weekLabel(p);
-    return `<li><span class="who" data-id="${id}">${displayName(p)}</span> <span class="what">· ${p.role}${p.open?` (${openNote(p,now)})`:''}${p.away?` (${p.away.toLowerCase()})`:''}</span><span class="hrs t">${hrs}</span>${extra}</li>`; };
+    return `<li><span class="who" data-id="${id}">${displayName(p)}</span> <span class="what">· ${p.role}${p.open&&openNote(p,now)?` (${openNote(p,now)})`:''}${p.away?` (${p.away.toLowerCase()})`:''}</span><span class="hrs t">${hrs}</span>${extra}</li>`; };
   let h=`<div class="org"><ul><li><span class="who">Dispatch Manager</span><ul>${li('sup',
     `<ul>${Object.entries(ORG.leads).map(([lid,ps])=>li(lid,
       `<ul>${ps.map(pid=>{ const pg=ORG.programs[pid];
@@ -643,7 +641,7 @@ function openPerson(id){
     <h4>Hours (PT)</h4><p class="t">${typeof p.schedule==='string'?p.schedule:weekLabel(p)}</p>
     ${p.note?`<p>${p.note}</p>`:''}
     ${p.endDate?`<p><b>Last day: ${fmtDate(p.endDate,{weekday:'long',month:'long',day:'numeric'})}</b></p>`:''}
-    ${p.open?`<p><b>${openNote(p,now)}</b></p>`:''}
+    ${p.open&&openNote(p,now)?`<p><b>${openNote(p,now)}</b></p>`:''}
     ${p.away?`<p><b>${p.away}</b></p>`:''}
     ${def?`<h4>What the role is for</h4><p>${def.purpose}</p><h4>Day to day</h4>${list(def.duties)}<h4>Owns</h4>${list(def.owns)}<h4>Measured by</h4>${list(def.measured)}`:''}`;
   d.classList.add('open'); d.setAttribute('aria-hidden','false');
